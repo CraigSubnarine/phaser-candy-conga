@@ -224,6 +224,7 @@ class Play {
     $('banner').hidden = true;
     $('floats').replaceChildren();
     this.updateHud();
+    if (this.playing) fitCamera(); // again: the score box is only its full height once it has its text
     if (!this.manual) this.render(); // (the playtest draws when it wants to)
     if (this.playing) {
       const roads = L.tracks.length === 1 ? '1 road' : `${L.tracks.length} roads`;
