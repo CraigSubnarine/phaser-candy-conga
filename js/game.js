@@ -573,6 +573,7 @@ window.game = play;
 addEventListener('resize', resize);
 resize();
 play.load({ play: false, level: nextLevel() });
+gameReady();
 let last = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = Math.min((now - last) / 1000, 0.05);

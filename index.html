@@ -113,19 +113,19 @@
     <p>Candies dance down the road to the hungry monsters. Pop them in threes before they get there!</p>
     <p class="big" id="mainStars"></p>
     <p id="mainBest"></p>
-    <button class="primary" data-action="play" id="playBtn">Play</button>
+    <button class="primary" data-action="play" id="playBtn" disabled>Loading...</button>
     <div class="pair">
-      <button data-action="levels">Levels</button>
-      <button data-action="gauntlet">Gauntlet</button>
+      <button data-action="levels" disabled>Levels</button>
+      <button data-action="gauntlet" disabled>Gauntlet</button>
     </div>
     <div class="pair">
-      <button data-action="board">Leaderboard</button>
-      <button data-action="settings">Settings</button>
+      <button data-action="board" disabled>Leaderboard</button>
+      <button data-action="settings" disabled>Settings</button>
     </div>
-    <button class="signin" data-action="signin" hidden>Sign in with Google</button>
+    <button class="signin" data-action="signin" hidden disabled>Sign in with Google</button>
     <p class="hint signin" hidden>Sign in to post your scores and keep your stars on any device.</p>
     <p class="acct" hidden>Playing as <b class="acctName"></b></p>
-    <div class="pair acct" hidden><button data-action="rename">Change name</button><button data-action="signout">Sign out</button></div>
+    <div class="pair acct" hidden><button data-action="rename" disabled>Change name</button><button data-action="signout" disabled>Sign out</button></div>
     <p class="hint acctMsg" hidden></p>
     <a href="../">&larr; Back to Arcade</a>
   </section>
@@ -241,6 +241,6 @@
 <script src="js/chain.js"></script>
 <script src="js/arcade.js"></script>
 <script src="js/ui.js"></script>
-<script type="module" src="js/game.js"></script>
+<script type="module" src="js/game.js" onerror="loadFailed()"></script>
 </body>
 </html>

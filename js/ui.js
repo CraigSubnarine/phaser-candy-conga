@@ -68,7 +68,18 @@ function showScreen(id) {
 function updateMain() {
   $('mainStars').innerHTML = `&#9733; ${totalStars()} / ${levelsShown() * 3}`;
   $('mainBest').textContent = gauntletBest.score ? `Gauntlet best: ${gauntletBest.score.toLocaleString()} (level ${gauntletBest.level})` : 'Gauntlet: not tried yet';
-  $('playBtn').textContent = `Play level ${nextLevel()}`;
+  if (scene()) $('playBtn').textContent = `Play level ${nextLevel()}`;
+}
+// The 3D board (js/game.js and three.js) downloads after the menu shows, so the menu's buttons wait for it.
+function gameReady() {
+  for (const b of document.querySelectorAll('#main button')) b.disabled = false;
+  updateMain();
+}
+function loadFailed() {
+  const b = $('playBtn');
+  b.textContent = "Couldn't load. Tap to retry";
+  b.disabled = false;
+  b.onclick = () => location.reload();
 }
 // The two candies you hold, shown on the swap button (the bigger dot is the one you'll shoot).
 function updateSwap(held, sel) {
