@@ -54,6 +54,9 @@ scene.add(ground, board, shadows);
 
 // ---------- Camera: fit the board between the HUD and the swap button, on any screen ----------
 const cam = { dist: 2500, tz: 0, shake: 0, amp: 0 };
+// A short camera shake; a gentle one never cuts a strong one short. Off when the device asks for less motion.
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const jolt = (time, amp) => { if (!calm.matches && (cam.shake <= 0 || amp >= cam.amp)) Object.assign(cam, { shake: time, amp }); };
 const v3 = new THREE.Vector3();
 function placeCamera(dist, tz) {
   camera.position.set(0, Math.cos(TILT) * dist, tz + Math.sin(TILT) * dist);
@@ -420,11 +423,17 @@ class Play {
     const at = pointAt(ch.track, ch.orbs[i].s);
     this.hits = (this.hits || 0) + 1;
     const orb = this.board.hit(ch, i, x, y, s.c, s.kind, s.gaps || 0);
-    if (orb) { orb.from = { x: s.x, y: s.y, t: this.t }; beep(330, 40, 0.03); }
+    if (orb) {
+      orb.from = { x: s.x, y: s.y, t: this.t };
+      beep(330, 40, 0.03);
+      sample('land', 0.7);
+      burst(at.x, at.y, 8, CANDIES[s.c]?.color ?? 0xffffff, 180);
+    }
     if (s.kind === 'bomb') {
       boom(280, 0.12);
       burst(at.x, at.y, 40, 0xff4d6d, 420);
-      Object.assign(cam, { shake: 0.16, amp: 10 });
+      sample('bomb', 0.9);
+      jolt(0.18, 16);
     } else if (s.kind === 'zap') {
       jingle([1318, 1046, 1568], 50);
       flash();
@@ -449,13 +458,16 @@ class Play {
         if (n) floatText(sx / n, sy / n, `+${e.points}`);
         if (e.chain) floatText(sx / n || W / 2, (sy / n || H / 2) - 50, `COMBO x${e.chain + 1}!`, '#ffb020', 36);
         beep(523 * 2 ** (e.chain * 3 / 12), 110, 0.06, 'sine');
+        sample('pop', 0.6 + Math.min(e.chain, 4) * 0.1, 1 + Math.min(e.chain, 4) * 0.12);
+        if (e.chain || n >= 5) jolt(0.12, 5 + Math.min(e.chain, 4) * 2); // combos and big pops nudge the table
       } else if (e.type === 'eat') {
         for (const b of e.orbs) { const c = this.candies.get(b.id); if (c) this.world.remove(c.root); this.candies.delete(b.id); }
         const m = this.monsters[e.ch.track.hole], h = this.level.holes[e.ch.track.hole];
         m.chomp = 0.36;
         boom(180, 0.1);
         beep(110, 220, 0.07, 'sawtooth');
-        Object.assign(cam, { shake: 0.2, amp: 12 });
+        sample('chomp', 0.9, 0.85);
+        jolt(0.22, 16);
         floatText(h.x, h.y - 90, this.board.stars > 0 ? 'CHOMP! -1 ★' : 'CHOMP!', '#8e5cf7', 34);
         this.updateHud();
       } else if (e.type === 'bonus') { // a gap shot

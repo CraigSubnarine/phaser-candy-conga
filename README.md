@@ -2,7 +2,7 @@
 
 **Candy Conga**: a candy chain shooter in 3D with three.js (it began in Phaser 3, hence the folder and repo name; renaming would break the live link). Chains of candies dance down candy-cane roads towards hungry monsters. Your gumball machine fires candies into the chain: line up 3 or more of a color and they pop. Clear every candy before the monsters eat them.
 
-No build step and no asset files: the 3D models are built from shapes in code, the candy markings are painted on canvas textures, the sounds are synthesized, and every level is generated.
+No build step: the 3D models are built from shapes in code, the candy markings are painted on canvas textures, the sounds are synthesized with a few real hit sounds in `assets/sound` (Kenney, CC0), and every level is generated.
 
 - **Play:** https://craigsubnarine.github.io/phaser-candy-conga/
 - **Repo:** https://github.com/CraigSubnarine/phaser-candy-conga

@@ -113,6 +113,7 @@ async function run(browser, name, options, full) {
   await page.evaluate(() => __step(40));
   const after = await page.evaluate(() => ({ fired: scene().fired || 0, hits: scene().hits || 0 }));
   check(`${name}: a real ${options.hasTouch ? 'tap' : 'click'} fires a candy that lands in the chain`, after.fired === before.fired + 1 && after.hits === before.hits + 1, JSON.stringify(after));
+  check(`${name}: the hit sounds load`, await page.waitForFunction(() => ['land', 'pop', 'chomp', 'bomb'].every(k => SAMPLE[k]), null, { timeout: 5000 }).then(() => true, () => false));
   const sel0 = await page.evaluate(() => scene().board.sel);
   await page.click('#swapBtn');
   check(`${name}: the swap button swaps candies (and doesn't shoot)`, (await page.evaluate(() => scene().board.sel)) !== sel0 && (await page.evaluate(() => scene().fired)) === after.fired);
