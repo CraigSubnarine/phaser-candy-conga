@@ -280,6 +280,15 @@ async function run(browser, name, options, full) {
   check(`${name}: running out of stars ends the Gauntlet and saves the best`, (await visible(page, 'over')) && over.best.level === 2 && over.best.score > 0, JSON.stringify(over));
   await shot('11-gauntlet-over');
 
+  // Quitting the Gauntlet from pause: a second tap ends the climb and keeps the score.
+  await page.evaluate(() => { toMenu(); store.set('conga-gauntlet-best', { score: 0, level: 0 }); gauntletBest = { score: 0, level: 0 }; startLevel('gauntlet', 3, { stars: 3, score: 4321 }); __step(5); });
+  await page.click('#pauseBtn');
+  await page.click('#quitBtn');
+  check(`${name}: one tap on Main menu in the Gauntlet only asks`, await page.evaluate(() => app.state === 'paused' && document.getElementById('quitBtn').textContent.startsWith('Tap again')));
+  await page.click('#quitBtn');
+  const quit = await page.evaluate(() => ({ state: app.state, best: store.get('conga-gauntlet-best', {}), score: document.getElementById('overScore').textContent }));
+  check(`${name}: the second tap ends the climb and keeps the score`, quit.state === 'over' && quit.best.score === 4321 && quit.best.level === 3 && quit.score === 'Score 4,321', JSON.stringify(quit));
+
   // ---------- Every level 1-100 builds ----------
   const errs0 = errors.length;
   const sizes = await page.evaluate(() => {

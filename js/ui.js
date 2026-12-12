@@ -61,6 +61,7 @@ function showScreen(id) {
   $('ui').hidden = !id;
   for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
   if (id) $(id).querySelector('.primary, button')?.focus({ preventScroll: true });
+  if (id === 'pause') { delete $('quitBtn').dataset.sure; $('quitBtn').textContent = 'Main menu'; }
   const playing = app.state === 'playing';
   $('pauseBtn').hidden = !playing;
   $('swapBtn').hidden = !playing;
@@ -125,6 +126,15 @@ function openLevels() {
 function openGauntlet() {
   $('gauntletBest').textContent = gauntletBest.score ? `Your best: ${gauntletBest.score.toLocaleString()}, reaching level ${gauntletBest.level}.` : '';
   showScreen('gauntletInfo');
+}
+// Main menu from pause. In the Gauntlet the climb ends here: it takes a second tap, then counts like any other.
+function quitRun(btn) {
+  const s = scene();
+  if (s.mode !== 'gauntlet' || !s.board.score) return toMenu();
+  if (!btn.dataset.sure) { btn.dataset.sure = '1'; btn.textContent = 'Tap again to end the climb'; return; }
+  const run = { board: s.board, n: s.n };
+  restartScene({ play: false, level: nextLevel() }); // a fresh backdrop, so the old chain can't end the run twice
+  gauntletOver(run);
 }
 // Pausing just stops the game's update (the last frame stays on screen).
 function pauseGame() {
@@ -296,6 +306,7 @@ $('ui').addEventListener('click', e => {
   else if (action === 'replay') startLevel('levels', app.level);
   else if (action === 'resume') resumeGame();
   else if (action === 'menu') toMenu();
+  else if (action === 'quit') quitRun(btn);
   else if (action === 'settings') openSettings();
   else if (action === 'back') showScreen(app.settingsFrom);
   else if (action === 'board') openBoard();
