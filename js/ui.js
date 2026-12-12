@@ -296,7 +296,9 @@ $('ui').addEventListener('click', e => {
   else if (action === 'saveName') saveName();
 });
 $('pauseBtn').addEventListener('click', pauseGame);
-$('swapBtn').addEventListener('click', () => app.state === 'playing' && scene()?.swap());
+// On press, because a second finger never makes a click. detail 0 = a click from the keyboard.
+$('swapBtn').addEventListener('pointerdown', () => app.state === 'playing' && scene()?.swap());
+$('swapBtn').addEventListener('click', e => !e.detail && app.state === 'playing' && scene()?.swap());
 for (const [id, key] of [['sound', 'sound'], ['aimGuide', 'aim']]) {
   $(id).checked = settings[key];
   $(id).addEventListener('change', e => { settings[key] = e.target.checked; saveSettings(); });
@@ -313,20 +315,24 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pause
 
 // Aiming listens on the whole page, so a thumb anywhere (even below the game) can aim. Touch: drag to aim, let go to
 // shoot. Mouse: the machine follows the pointer, click to shoot, right-click to swap.
-let aiming = false;
+let aiming = null; // the finger (pointerId) that's aiming: no other can move the aim or shoot
 addEventListener('pointerdown', e => {
   if (e.target.closest?.('button, a, label, input') || app.state !== 'playing') return; // menu taps aren't game input
   if (e.button === 2) return scene()?.swap();
-  aiming = true;
+  if (aiming !== null && !e.isPrimary) { // a second finger can still tap the machine to swap
+    if (scene()?.nearMachine(scene().toGame(e))) scene().swap();
+    return;
+  }
+  aiming = e.pointerId;
   scene()?.pointerDown(e);
 });
-addEventListener('pointermove', e => { if (app.state === 'playing' && (aiming || e.pointerType === 'mouse')) scene()?.pointerMove(e); });
+addEventListener('pointermove', e => { if (app.state === 'playing' && (e.pointerId === aiming || e.pointerType === 'mouse')) scene()?.pointerMove(e); });
 addEventListener('pointerup', e => {
-  if (!aiming) return;
-  aiming = false;
+  if (e.pointerId !== aiming) return;
+  aiming = null;
   if (app.state === 'playing') scene()?.pointerUp(e);
 });
-addEventListener('pointercancel', () => { aiming = false; scene()?.pointerUp(null); });
+addEventListener('pointercancel', e => { if (e.pointerId !== aiming) return; aiming = null; scene()?.pointerUp(null); });
 addEventListener('contextmenu', e => e.preventDefault());
 
 updateMain();
