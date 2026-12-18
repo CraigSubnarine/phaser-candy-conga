@@ -98,6 +98,8 @@
   .dot.sel { width: 34px; height: 34px; }
   .dot.wild { background: conic-gradient(#ff4d6d, #ffc93c, #2ec98a, #3d8bff, #9b5cff, #ff8a2b, #ff4d6d) !important; }
   .dot.jaw { background: #8a8fa3 !important; }
+  /* The flag: send a suggestion (the form is in arcade.js, shared by every game). */
+  #main { position: relative; } #main .flag { position: absolute; top: 8px; right: 8px; width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -109,6 +111,7 @@
 <body>
 <div id="ui">
   <section class="screen" id="main">
+    <button class="flag" data-arcade-suggest aria-label="Send a suggestion"></button>
     <h1>CANDY<br>CONGA</h1>
     <p>Candies dance down the road to the hungry monsters. Pop them in threes before they get there!</p>
     <p class="big" id="mainStars"></p>
